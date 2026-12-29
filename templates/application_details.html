@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Loan Application Details</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0f172a, #1e3a8a);
+            color: white;
+            padding: 22px 40px;
+        }
+
+        .header-content {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 6px;
+        }
+
+        .header p {
+            color: #cbd5e1;
+            font-size: 14px;
+        }
+
+        .user-area {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .username {
+            padding: 9px 14px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+        }
+
+        .logout {
+            background: #dc2626;
+            color: white;
+            text-decoration: none;
+            padding: 9px 14px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .container {
+            width: 94%;
+            max-width: 1100px;
+            margin: 30px auto;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 10px 18px;
+            background: #334155;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .back-btn:hover {
+            background: #1e293b;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 22px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 6px 25px rgba(15, 23, 42, 0.08);
+        }
+
+        .card h2 {
+            color: #0f172a;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+
+        .top-result {
+            text-align: center;
+            background: #f8fafc;
+        }
+
+        .risk-score {
+            font-size: 48px;
+            font-weight: bold;
+            margin: 8px 0;
+        }
+
+        .low {
+            color: #15803d;
+        }
+
+        .medium {
+            color: #ca8a04;
+        }
+
+        .high {
+            color: #dc2626;
+        }
+
+        .classification {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .recommendation {
+            display: inline-block;
+            padding: 9px 22px;
+            border-radius: 25px;
+            background: #dcfce7;
+            color: #166534;
+            font-weight: bold;
+        }
+
+        .recommendation.review {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .recommendation.reject {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            background: #f8fafc;
+            border-radius: 8px;
+            gap: 15px;
+        }
+
+        .metric span:first-child {
+            color: #64748b;
+        }
+
+        .metric strong {
+            text-align: right;
+        }
+
+        .reason {
+            padding: 13px;
+            margin-bottom: 8px;
+            background: #f8fafc;
+            border-left: 4px solid #2563eb;
+            border-radius: 7px;
+        }
+
+        .risk-item {
+            margin-bottom: 18px;
+        }
+
+        .risk-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 7px;
+        }
+
+        .bar {
+            width: 100%;
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg,
+                    #2563eb,
+                    #3b82f6);
+            border-radius: 20px;
+        }
+
+        .affordable {
+            background: #ecfdf5;
+            border: 1px solid #bbf7d0;
+            color: #166534;
+            padding: 15px;
+            border-radius: 10px;
+            line-height: 1.5;
+        }
+
+        .not-affordable {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+            padding: 15px;
+            border-radius: 10px;
+            line-height: 1.5;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        @media (max-width: 700px) {
+
+            .header {
+                padding: 20px;
+            }
+
+            .header-top {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                width: 92%;
+            }
+
+            .metric {
+                flex-direction: column;
+            }
+
+            .metric strong {
+                text-align: left;
+            }
+
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <!-- HEADER -->
+
+    <div class="header">
+
+        <div class="header-content">
+
+            <div class="header-top">
+
+                <div>
+
+                    <h1>💰 Loan Application Details</h1>
+
+                    <p>
+                        Complete financial risk analysis
+                    </p>
+
+                </div>
+
+                <div class="user-area">
+
+                    <span class="username">
+                        👤 {{ username }}
+                    </span>
+
+                    <a href="{{ url_for('logout') }}" class="logout">
+                        Logout
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- MAIN -->
+
+    <div class="container">
+
+        <a href="{{ url_for('history') }}" class="back-btn">
+            ← Back to History
+        </a>
+
+
+        <!-- RESULT -->
+
+        <div class="card top-result">
+
+            <div>
+                RISK SCORE
+            </div>
+
+            <div class="risk-score
+                {% if application.risk_score <= 30 %}
+                    low
+                {% elif application.risk_score <= 55 %}
+                    medium
+                {% else %}
+                    high
+                {% endif %}
+            ">
+
+                {{ application.risk_score }}/100
+
+            </div>
+
+            <div class="classification
+                {% if application.risk_score <= 30 %}
+                    low
+                {% elif application.risk_score <= 55 %}
+                    medium
+                {% else %}
+                    high
+                {% endif %}
+            ">
+
+                {{ application.classification }}
+
+            </div>
+
+            <span class="recommendation
+                {% if application.recommendation == 'REVIEW' %}
+                    review
+                {% elif application.recommendation == 'REJECT' %}
+                    reject
+                {% endif %}
+            ">
+
+                {{ application.recommendation }}
+
+            </span>
+
+        </div>
+
+
+        <!-- APPLICANT -->
+
+        <div class="card">
+
+            <h2>👤 Applicant Information</h2>
+
+            <div class="grid">
+
+                <div class="metric">
+                    <span>Applicant ID</span>
+                    <strong>
+                        {{ application.applicant_id }}
+                    </strong>
+                </div>
+
+                <div class="metric">
+                    <span>Username</span>
+                    <strong>
+                        {{ application.username }}
+                    </strong>
+                </div>
+
+                <div class="metric">
+                    <span>Monthly Income</span>
+                    <strong>
+                        ₹{{ "{:,.2f}".format(application.monthly_income or 0) }}
+                    </strong>
+                </div>
+
+                <div class="metric">
+                    <span>Credit Score</span>
+                    <strong>
+                        {{ application.credit_score }}
+                    </strong>
+                </div>
+
+                <div class="metric">
+                    <span>Employment Experience</span>
+                    <strong>
+                        {{ application.employment_experience }} years
+                    </strong>
+                </div>
+
+                <div class="metric">
+                    <span>Existing Loan</span>
+                    <strong>
+                        ₹{{ "{:,.2f}".format(application.existing_loan_amount or 0) }}
+                    </strong>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- LOAN -->
+
+        <div class="card">
+
+            <h2>💰 Loan Information</h2>
+
+            <div class="grid">
+
+                <div class="metric">
+                    <span>Requested Loan</span>
+                    <strong>
+                        ₹{{ "{:,.2f}".format(application.requested_loan_amount or 0) }}
+                    </strong>
+                </div>
+
+                <div class="metric">
+                    <span>Requested Tenure</span>
+                    <strong>
+                        {{ application.requested_tenure }} months
+                    </strong>
+                </div>
+
+                <div class="metric">
+                    <span>Existing EMI</span>
+                    <strong>
+                        ₹{{ "{:,.2f}".format(application.existing_emi or 0) }}
+                    </strong>
+                </div>
+
+                <div class="metric">
+                    <span>Other Commitments</span>
+                    <strong>
+                        ₹{{ "{:,.2f}".format(application.other_monthly_commitments or 0) }}
+                    </strong>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- DECISION -->
+
+        <div class="card">
+
+            <h2>📋 Decision</h2>
+
+            <div class="metric">
+
+                <span>Recommendation</span>
+
+                <strong>
+                    {{ application.recommendation }}
+                </strong>
+
+            </div>
+
+            <br>
+
+            <div class="reason">
+
+                <strong>
+                    Decision Reason
+                </strong>
+
+                <br><br>
+
+                {{ application.decision_reason }}
+
+            </div>
+
+        </div>
+
+
+        <!-- AFFORDABILITY -->
+
+        <div class="card">
+
+            <h2>💳 Affordability</h2>
+
+            <div class="
+                {% if application.affordability_status == 'AFFORDABLE' %}
+                    affordable
+                {% else %}
+                    not-affordable
+                {% endif %}
+            ">
+
+                <strong>
+
+                    {% if application.affordability_status == 'AFFORDABLE' %}
+                    ✓ AFFORDABLE
+                    {% else %}
+                    ✕ NOT AFFORDABLE
+                    {% endif %}
+
+                </strong>
+
+                <br><br>
+
+                {{ application.affordability_message }}
+
+            </div>
+
+        </div>
+
+
+        <!-- FINANCIAL ANALYSIS -->
+
+        <div class="card">
+
+            <h2>📊 Financial Analysis</h2>
+
+            <div class="grid">
+
+                <div class="metric">
+
+                    <span>
+                        Existing Obligations
+                    </span>
+
+                    <strong>
+                        ₹{{ "{:,.2f}".format(
+                        application.financial_analysis.get(
+                        'existing_obligations', 0
+                        )
+                        ) }}
+                    </strong>
+
+                </div>
+
+
+                <div class="metric">
+
+                    <span>
+                        Requested EMI
+                    </span>
+
+                    <strong>
+                        ₹{{ "{:,.2f}".format(
+                        application.financial_analysis.get(
+                        'requested_emi', 0
+                        )
+                        ) }}
+                    </strong>
+
+                </div>
+
+
+                <div class="metric">
+
+                    <span>
+                        Total Monthly Obligations
+                    </span>
+
+                    <strong>
+                        ₹{{ "{:,.2f}".format(
+                        application.financial_analysis.get(
+                        'total_monthly_obligations', 0
+                        )
+                        ) }}
+                    </strong>
+
+                </div>
+
+
+                <div class="metric">
+
+                    <span>
+                        Current Obligation Ratio
+                    </span>
+
+                    <strong>
+                        {{ application.financial_analysis.get(
+                        'current_obligation_ratio', 0
+                        ) }}%
+                    </strong>
+
+                </div>
+
+
+                <div class="metric">
+
+                    <span>
+                        Future Obligation Ratio
+                    </span>
+
+                    <strong>
+                        {{ application.financial_analysis.get(
+                        'future_obligation_ratio', 0
+                        ) }}%
+                    </strong>
+
+                </div>
+
+
+                <div class="metric">
+
+                    <span>
+                        Repayment Capacity
+                    </span>
+
+                    <strong>
+                        ₹{{ "{:,.2f}".format(
+                        application.financial_analysis.get(
+                        'repayment_capacity', 0
+                        )
+                        ) }}
+                    </strong>
+
+                </div>
+
+
+                <div class="metric">
+
+                    <span>
+                        Loan / Annual Income
+                    </span>
+
+                    <strong>
+                        {{ application.financial_analysis.get(
+                        'loan_to_annual_income', 0
+                        ) }}%
+                    </strong>
+
+                </div>
+
+
+                <div class="metric">
+
+                    <span>
+                        Maximum Affordable Loan
+                    </span>
+
+                    <strong>
+                        ₹{{ "{:,.2f}".format(
+                        application.financial_analysis.get(
+                        'maximum_affordable_loan', 0
+                        )
+                        ) }}
+                    </strong>
+
+                </div>
+
+
+                <div class="metric">
+
+                    <span>
+                        Suggested Loan
+                    </span>
+
+                    <strong>
+                        ₹{{ "{:,.2f}".format(
+                        application.financial_analysis.get(
+                        'suggested_loan_amount', 0
+                        )
+                        ) }}
+                    </strong>
+
+                </div>
+
+
+                <div class="metric">
+
+                    <span>
+                        Suggested EMI
+                    </span>
+
+                    <strong>
+                        ₹{{ "{:,.2f}".format(
+                        application.financial_analysis.get(
+                        'suggested_emi', 0
+                        )
+                        ) }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- RISK COMPONENTS -->
+
+        <div class="card">
+
+            <h2>⚠ Risk Components</h2>
+
+            {% for key, value in application.risk_components.items() %}
+
+            <div class="risk-item">
+
+                <div class="risk-header">
+
+                    <span>
+                        {{ key.replace('_', ' ').title() }}
+                    </span>
+
+                    <strong>
+                        {{ value }}/100
+                    </strong>
+
+                </div>
+
+                <div class="bar">
+
+                    <div class="bar-fill" style="width: {{ value }}%;">
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- REASONS -->
+
+        <div class="card">
+
+            <h2>💡 Why This Decision?</h2>
+
+            {% for reason in application.reasons %}
+
+            <div class="reason">
+                ✓ {{ reason }}
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+
+    </div>
+
+
+    <div class="footer">
+
+        Smart Loan Risk Analyzer © 2026
+
+    </div>
+
+</body>
+
+</html>

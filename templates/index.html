@@ -1,0 +1,1790 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Loan Risk Analyzer</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+            min-height: 100vh;
+        }
+
+        /* =====================================================
+           HEADER
+        ===================================================== */
+
+        .header {
+            background: linear-gradient(135deg, #0f172a, #1e3a8a);
+            color: white;
+            padding: 22px 40px;
+            box-shadow: 0 4px 15px rgba(15, 23, 42, 0.15);
+        }
+
+        .header-content {
+            max-width: 1350px;
+            margin: auto;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .header h1 {
+            font-size: 30px;
+            margin-bottom: 7px;
+        }
+
+        .header p {
+            color: #cbd5e1;
+            font-size: 15px;
+        }
+
+        .user-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            white-space: nowrap;
+        }
+
+        .user-name {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        .nav-btn {
+            text-decoration: none;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .dashboard-btn {
+            background: #7c3aed;
+        }
+
+        .history-btn {
+            background: #2563eb;
+        }
+
+        .info-btn {
+            background: #0891b2;
+        }
+
+        .logout-btn {
+            background: #dc2626;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-1px);
+            opacity: 0.9;
+        }
+
+        /* =====================================================
+           MAIN
+        ===================================================== */
+
+        .container {
+            width: 95%;
+            max-width: 1350px;
+            margin: 30px auto;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 430px 1fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 6px 25px rgba(15, 23, 42, 0.08);
+            border: 1px solid #e2e8f0;
+        }
+
+        .card h2 {
+            font-size: 21px;
+            margin-bottom: 20px;
+            color: #0f172a;
+        }
+
+        /* =====================================================
+           FORM
+        ===================================================== */
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 7px;
+            color: #334155;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            font-size: 14px;
+            outline: none;
+            background: #fff;
+            transition: 0.2s;
+        }
+
+        input:hover {
+            border-color: #94a3b8;
+        }
+
+        input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .analyze-btn {
+            width: 100%;
+            margin-top: 20px;
+            padding: 14px;
+            border: none;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.25);
+        }
+
+        /* =====================================================
+           RESULT
+        ===================================================== */
+
+        .score-box {
+            text-align: center;
+            padding: 25px;
+            border-radius: 14px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 20px;
+        }
+
+        .score-label {
+            color: #64748b;
+            font-size: 14px;
+            font-weight: bold;
+            letter-spacing: .5px;
+        }
+
+        .score {
+            font-size: 45px;
+            font-weight: bold;
+            margin: 8px 0;
+        }
+
+        .low {
+            color: #15803d;
+        }
+
+        .medium {
+            color: #ca8a04;
+        }
+
+        .high {
+            color: #dc2626;
+        }
+
+        .classification {
+            font-size: 17px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .recommendation {
+            display: inline-block;
+            padding: 9px 25px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: bold;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .recommendation.review {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .recommendation.reject {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .section-title {
+            font-size: 17px;
+            font-weight: bold;
+            margin: 25px 0 12px;
+            padding-bottom: 9px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #0f172a;
+        }
+
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 11px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .metric span:first-child {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .metric span:last-child {
+            font-weight: bold;
+            font-size: 14px;
+            text-align: right;
+        }
+
+        .decision-reason {
+            padding: 14px;
+            background: #eff6ff;
+            border-left: 4px solid #2563eb;
+            border-radius: 8px;
+            color: #1e3a8a;
+            line-height: 1.5;
+            font-size: 14px;
+        }
+
+        .affordable {
+            padding: 15px;
+            border-radius: 10px;
+            background: #ecfdf5;
+            border: 1px solid #bbf7d0;
+            color: #166534;
+            line-height: 1.5;
+        }
+
+        .not-affordable {
+            padding: 15px;
+            border-radius: 10px;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+            line-height: 1.5;
+        }
+
+        .affordability-title {
+            font-size: 15px;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .risk-item {
+            margin-bottom: 17px;
+        }
+
+        .risk-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 7px;
+            font-size: 14px;
+        }
+
+        .bar {
+            width: 100%;
+            height: 9px;
+            background: #e2e8f0;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 20px;
+            background: linear-gradient(90deg, #2563eb, #3b82f6);
+        }
+
+        .reasons {
+            list-style: none;
+        }
+
+        .reasons li {
+            padding: 11px 13px;
+            margin-bottom: 8px;
+            background: #f8fafc;
+            border-radius: 8px;
+            line-height: 1.45;
+            font-size: 14px;
+            border-left: 3px solid #22c55e;
+        }
+
+        .error-box {
+            margin-top: 18px;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .mini-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .mini-card {
+            padding: 15px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .mini-card small {
+            display: block;
+            color: #64748b;
+            margin-bottom: 5px;
+        }
+
+        /* =====================================================
+           EMPTY
+        ===================================================== */
+
+        .empty {
+            text-align: center;
+            padding: 80px 25px;
+            color: #64748b;
+        }
+
+        .empty-icon {
+            font-size: 55px;
+            margin-bottom: 15px;
+        }
+
+        /* =====================================================
+           AI ASSISTANT
+        ===================================================== */
+
+        .ai-card {
+            margin-top: 25px;
+            background: linear-gradient(145deg, #ffffff, #f8fafc);
+            border: 1px solid #cbd5e1;
+            overflow: hidden;
+        }
+
+        .ai-header {
+            background: linear-gradient(135deg, #111827, #4c1d95);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .ai-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .ai-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, .15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 25px;
+        }
+
+        .online {
+            font-size: 12px;
+            color: #86efac;
+            margin-top: 3px;
+        }
+
+        .ai-body {
+            padding: 20px;
+        }
+
+        .chat-box {
+            height: 350px;
+            overflow-y: auto;
+            padding: 10px;
+            background: #f8fafc;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .message {
+            display: flex;
+            margin-bottom: 15px;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .bubble {
+            max-width: 78%;
+            padding: 12px 15px;
+            border-radius: 15px;
+            font-size: 14px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+        }
+
+        .message.ai .bubble {
+            background: white;
+            border: 1px solid #e2e8f0;
+            color: #334155;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message.user .bubble {
+            background: #4f46e5;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 15px 0;
+        }
+
+        .quick-btn {
+            border: 1px solid #cbd5e1;
+            background: white;
+            color: #334155;
+            padding: 8px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: .2s;
+        }
+
+        .quick-btn:hover {
+            border-color: #6366f1;
+            color: #4f46e5;
+            background: #eef2ff;
+        }
+
+        .chat-input-area {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 13px 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 25px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .chat-input:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, .1);
+        }
+
+        .icon-btn {
+            width: 46px;
+            height: 46px;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+            transition: .2s;
+        }
+
+        .voice-btn {
+            background: #ede9fe;
+            color: #6d28d9;
+        }
+
+        .send-btn {
+            background: #4f46e5;
+            color: white;
+        }
+
+        .icon-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .voice-btn.listening {
+            background: #fee2e2;
+            color: #dc2626;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+
+            0% {
+                box-shadow: 0 0 0 0 rgba(220, 38, 38, .4);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(220, 38, 38, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(220, 38, 38, 0);
+            }
+
+        }
+
+        .typing {
+            color: #64748b;
+            font-size: 13px;
+            padding: 8px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        /* =====================================================
+           RESPONSIVE
+        ===================================================== */
+
+        @media(max-width:1050px) {
+
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+        @media(max-width:750px) {
+
+            .header {
+                padding: 20px;
+            }
+
+            .header-top {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .user-area {
+                width: 100%;
+                flex-wrap: wrap;
+            }
+
+        }
+
+        @media(max-width:600px) {
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full {
+                grid-column: auto;
+            }
+
+            .mini-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .user-area {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .nav-btn,
+            .user-name {
+                text-align: center;
+            }
+
+            .chat-input-area {
+                gap: 5px;
+            }
+
+            .bubble {
+                max-width: 90%;
+            }
+
+        }
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- =========================================================
+     HEADER
+========================================================= -->
+
+    <div class="header">
+
+        <div class="header-content">
+
+            <div class="header-top">
+
+                <div>
+
+                    <h1>💰 Smart Loan Risk Analyzer</h1>
+
+                    <p>
+                        AI-powered financial eligibility,
+                        affordability and repayment risk analysis
+                    </p>
+
+                </div>
+
+                <div class="user-area">
+
+                    <span class="user-name">
+                        👤 {{ username }}
+                    </span>
+
+                    <a class="nav-btn dashboard-btn" href="{{ url_for('dashboard') }}">
+                        📊 Dashboard
+                    </a>
+
+                    <a class="nav-btn info-btn" href="{{ url_for('information') }}">
+                        👤 My Information
+                    </a>
+
+                    <a class="nav-btn history-btn" href="{{ url_for('history') }}">
+                        📜 History
+                    </a>
+
+                    <a class="nav-btn logout-btn" href="{{ url_for('logout') }}">
+                        Logout
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================================================
+     MAIN
+========================================================= -->
+
+    <div class="container">
+
+        <div class="main-grid">
+
+
+            <!-- =====================================================
+             LOAN FORM
+        ====================================================== -->
+
+            <div class="card">
+
+                <h2>📋 Applicant Details</h2>
+
+                <form method="POST">
+
+                    <div class="form-grid">
+
+
+                        <div class="form-group full">
+
+                            <label>Applicant ID</label>
+
+                            <input type="text" name="applicant_id" value="{{ form_data.get('applicant_id','') }}"
+                                placeholder="Example: A001" required>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label>Monthly Income (₹)</label>
+
+                            <input type="number" name="monthly_income" value="{{ form_data.get('monthly_income','') }}"
+                                min="1" step="0.01" placeholder="60000" required>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label>Existing Loan Amount (₹)</label>
+
+                            <input type="number" name="existing_loan_amount"
+                                value="{{ form_data.get('existing_loan_amount','') }}" min="0" step="0.01"
+                                placeholder="200000" required>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label>Existing EMI (₹)</label>
+
+                            <input type="number" name="existing_emi" value="{{ form_data.get('existing_emi','') }}"
+                                min="0" step="0.01" placeholder="8000" required>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label>Credit Score</label>
+
+                            <input type="number" name="credit_score" value="{{ form_data.get('credit_score','') }}"
+                                min="300" max="900" placeholder="780" required>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label>Employment Experience</label>
+
+                            <input type="number" name="employment_experience"
+                                value="{{ form_data.get('employment_experience','') }}" min="0" step="0.1"
+                                placeholder="6" required>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label>Requested Loan (₹)</label>
+
+                            <input type="number" name="requested_loan_amount"
+                                value="{{ form_data.get('requested_loan_amount','') }}" min="1" step="0.01"
+                                placeholder="500000" required>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label>Tenure (Months)</label>
+
+                            <input type="number" name="requested_tenure"
+                                value="{{ form_data.get('requested_tenure','') }}" min="1" placeholder="60" required>
+
+                        </div>
+
+
+                        <div class="form-group full">
+
+                            <label>Other Monthly Commitments (₹)</label>
+
+                            <input type="number" name="other_monthly_commitments"
+                                value="{{ form_data.get('other_monthly_commitments','') }}" min="0" step="0.01"
+                                placeholder="3000" required>
+
+                        </div>
+
+                    </div>
+
+
+                    <button type="submit" class="analyze-btn">
+
+                        🔍 Analyze Loan
+
+                    </button>
+
+                </form>
+
+
+                {% if result and not result.success %}
+
+                <div class="error-box">
+
+                    <strong>⚠ Input Validation Failed</strong>
+
+                    <ul>
+
+                        {% for error in result.errors %}
+
+                        <li>{{ error }}</li>
+
+                        {% endfor %}
+
+                    </ul>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- =====================================================
+             RESULTS
+        ====================================================== -->
+
+            <div class="card">
+
+                {% if result and result.success %}
+
+
+                <div class="score-box">
+
+                    <div class="score-label">
+                        RISK SCORE
+                    </div>
+
+                    <div class="score
+                    {% if result.risk_score <= 30 %}
+                        low
+                    {% elif result.risk_score <= 55 %}
+                        medium
+                    {% else %}
+                        high
+                    {% endif %}
+                ">
+
+                        {{ result.risk_score }}/100
+
+                    </div>
+
+                    <div class="classification
+                    {% if result.risk_score <= 30 %}
+                        low
+                    {% elif result.risk_score <= 55 %}
+                        medium
+                    {% else %}
+                        high
+                    {% endif %}
+                ">
+
+                        {{ result.classification }}
+
+                    </div>
+
+                    <span class="recommendation
+                    {% if result.recommendation == 'REVIEW' %}
+                        review
+                    {% elif result.recommendation == 'REJECT' %}
+                        reject
+                    {% endif %}
+                ">
+
+                        {{ result.recommendation }}
+
+                    </span>
+
+                </div>
+
+
+                <div class="mini-grid">
+
+                    <div class="mini-card">
+
+                        <small>Applicant</small>
+
+                        <strong>
+                            {{ result.applicant_id }}
+                        </strong>
+
+                    </div>
+
+                    <div class="mini-card">
+
+                        <small>Decision</small>
+
+                        <strong>
+                            {{ result.recommendation }}
+                        </strong>
+
+                    </div>
+
+                    <div class="mini-card">
+
+                        <small>Risk</small>
+
+                        <strong>
+                            {{ result.classification }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="section-title">
+                    Decision
+                </div>
+
+                <div class="metric">
+
+                    <span>Applicant ID</span>
+
+                    <span>
+                        {{ result.applicant_id }}
+                    </span>
+
+                </div>
+
+                <div class="decision-reason">
+
+                    <strong>Decision Reason</strong>
+
+                    <br><br>
+
+                    {{ result.decision_reason }}
+
+                </div>
+
+
+                <div class="section-title">
+                    Affordability
+                </div>
+
+                <div class="
+                {% if result.affordability_status == 'AFFORDABLE' %}
+                    affordable
+                {% else %}
+                    not-affordable
+                {% endif %}
+            ">
+
+                    <div class="affordability-title">
+
+                        {% if result.affordability_status == 'AFFORDABLE' %}
+
+                        ✓ AFFORDABLE
+
+                        {% else %}
+
+                        ✕ NOT AFFORDABLE
+
+                        {% endif %}
+
+                    </div>
+
+                    {{ result.affordability_message }}
+
+                </div>
+
+
+                <div class="section-title">
+                    Financial Analysis
+                </div>
+
+
+                <div class="metric">
+                    <span>Existing Obligations</span>
+                    <span>
+                        ₹{{ "{:,.2f}".format(result.financial_analysis.existing_obligations) }}
+                    </span>
+                </div>
+
+
+                <div class="metric">
+                    <span>Requested EMI</span>
+                    <span>
+                        ₹{{ "{:,.2f}".format(result.financial_analysis.requested_emi) }}
+                    </span>
+                </div>
+
+
+                <div class="metric">
+                    <span>Total Monthly Obligations</span>
+                    <span>
+                        ₹{{ "{:,.2f}".format(result.financial_analysis.total_monthly_obligations) }}
+                    </span>
+                </div>
+
+
+                <div class="metric">
+                    <span>Current Obligation Ratio</span>
+                    <span>
+                        {{ result.financial_analysis.current_obligation_ratio }}%
+                    </span>
+                </div>
+
+
+                <div class="metric">
+                    <span>Future Obligation Ratio</span>
+                    <span>
+                        {{ result.financial_analysis.future_obligation_ratio }}%
+                    </span>
+                </div>
+
+
+                <div class="metric">
+                    <span>Repayment Capacity</span>
+                    <span>
+                        ₹{{ "{:,.2f}".format(result.financial_analysis.repayment_capacity) }}
+                    </span>
+                </div>
+
+
+                <div class="metric">
+                    <span>Loan / Annual Income</span>
+                    <span>
+                        {{ result.financial_analysis.loan_to_annual_income }}%
+                    </span>
+                </div>
+
+
+                <div class="metric">
+                    <span>Maximum Affordable Loan</span>
+                    <span>
+                        ₹{{ "{:,.2f}".format(result.financial_analysis.maximum_affordable_loan) }}
+                    </span>
+                </div>
+
+
+                <div class="metric">
+                    <span>Suggested Loan Amount</span>
+                    <span>
+                        ₹{{ "{:,.2f}".format(result.financial_analysis.suggested_loan_amount) }}
+                    </span>
+                </div>
+
+
+                <div class="metric">
+                    <span>Suggested EMI</span>
+                    <span>
+                        ₹{{ "{:,.2f}".format(result.financial_analysis.suggested_emi) }}
+                    </span>
+                </div>
+
+
+                <div class="section-title">
+                    Risk Components
+                </div>
+
+
+                {% for key,value in result.risk_components.items() %}
+
+                <div class="risk-item">
+
+                    <div class="risk-header">
+
+                        <span>
+                            {{ key.replace('_',' ').title() }}
+                        </span>
+
+                        <strong>
+                            {{ value }}/100
+                        </strong>
+
+                    </div>
+
+                    <div class="bar">
+
+                        <div class="bar-fill" style="width: {{ value|float }}%;">
+                        </div>
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+
+                <div class="section-title">
+                    Why This Decision?
+                </div>
+
+                <ul class="reasons">
+
+                    {% for reason in result.reasons %}
+
+                    <li>
+                        ✓ {{ reason }}
+                    </li>
+
+                    {% endfor %}
+
+                </ul>
+
+
+                {% else %}
+
+
+                <div class="empty">
+
+                    <div class="empty-icon">
+                        📊
+                    </div>
+
+                    <h2>
+                        Loan Analysis Dashboard
+                    </h2>
+
+                    <br>
+
+                    <p>
+                        Enter applicant financial details
+                        and click <strong>Analyze Loan</strong>.
+                    </p>
+
+                    <br>
+
+                    <p>
+                        ✓ Risk Score<br>
+                        ✓ Loan Affordability<br>
+                        ✓ EMI Calculation<br>
+                        ✓ Repayment Capacity<br>
+                        ✓ Risk Components<br>
+                        ✓ Approval Recommendation
+                    </p>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <!-- =========================================================
+         AI ASSISTANT
+    ========================================================== -->
+
+        <div class="card ai-card">
+
+            <div class="ai-header">
+
+                <div class="ai-title">
+
+                    <div class="ai-avatar">
+                        🤖
+                    </div>
+
+                    <div>
+
+                        <h2 style="color:white;margin:0;">
+                            LoanMate AI Assistant
+                        </h2>
+
+                        <div class="online">
+                            ● Online — Ready to help
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div>
+                    💡 Smart Loan Guidance
+                </div>
+
+            </div>
+
+
+            <div class="ai-body">
+
+
+                <!-- CHAT -->
+
+                <div class="chat-box" id="chatBox">
+
+                    <div class="message ai">
+
+                        <div class="bubble">
+
+                            👋 Hi! I'm <strong>LoanMate</strong>,
+                            your AI loan assistant.
+
+                            I can help you understand:
+
+                            • Loan eligibility
+                            • Credit score
+                            • EMI
+                            • Affordability
+                            • Debt obligations
+                            • Loan risk
+                            • How to improve your application
+
+                            Ask me anything about your loan.
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- QUICK QUESTIONS -->
+
+                <div class="quick-actions">
+
+                    <button class="quick-btn" onclick="askQuickQuestion('What is a good credit score for a loan?')">
+
+                        💳 Credit Score
+
+                    </button>
+
+
+                    <button class="quick-btn" onclick="askQuickQuestion('How is loan eligibility calculated?')">
+
+                        🏦 Eligibility
+
+                    </button>
+
+
+                    <button class="quick-btn" onclick="askQuickQuestion('What is EMI?')">
+
+                        💰 EMI
+
+                    </button>
+
+
+                    <button class="quick-btn"
+                        onclick="askQuickQuestion('How can I improve my chances of getting a loan?')">
+
+                        📈 Improve Eligibility
+
+                    </button>
+
+
+                    <button class="quick-btn" onclick="askQuickQuestion('Explain debt to income ratio')">
+
+                        📊 Debt Ratio
+
+                    </button>
+
+                </div>
+
+
+                <!-- INPUT -->
+
+                <div class="chat-input-area">
+
+                    <input type="text" id="aiInput" class="chat-input" placeholder="Ask LoanMate anything..."
+                        autocomplete="off">
+
+
+                    <button id="voiceBtn" class="icon-btn voice-btn" title="Voice input" onclick="startVoiceInput()">
+
+                        🎤
+
+                    </button>
+
+
+                    <button class="icon-btn send-btn" title="Send" onclick="sendAIMessage()">
+
+                        ➤
+
+                    </button>
+
+                </div>
+
+
+                <div id="voiceStatus" style="
+                    font-size:12px;
+                    color:#64748b;
+                    margin-top:8px;
+                ">
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================================================
+     FOOTER
+========================================================= -->
+
+    <div class="footer">
+
+        Smart Loan Risk Analyzer © 2026
+        <br>
+        <span>
+            AI guidance is for informational purposes.
+        </span>
+
+    </div>
+
+
+    <!-- =========================================================
+     AI JAVASCRIPT
+========================================================= -->
+
+    <script>
+
+
+        /* =========================================================
+           CHAT ELEMENTS
+        ========================================================= */
+
+        const chatBox = document.getElementById("chatBox");
+
+        const aiInput = document.getElementById("aiInput");
+
+        const voiceBtn = document.getElementById("voiceBtn");
+
+        const voiceStatus =
+            document.getElementById("voiceStatus");
+
+
+        /* =========================================================
+           ADD MESSAGE
+        ========================================================= */
+
+        function addMessage(message, type) {
+
+            const wrapper =
+                document.createElement("div");
+
+            wrapper.className =
+                "message " + type;
+
+
+            const bubble =
+                document.createElement("div");
+
+            bubble.className =
+                "bubble";
+
+
+            bubble.textContent =
+                message;
+
+
+            wrapper.appendChild(bubble);
+
+            chatBox.appendChild(wrapper);
+
+
+            chatBox.scrollTop =
+                chatBox.scrollHeight;
+
+        }
+
+
+        /* =========================================================
+           TYPING INDICATOR
+        ========================================================= */
+
+        function showTyping() {
+
+            const typing =
+                document.createElement("div");
+
+            typing.id =
+                "typingIndicator";
+
+            typing.className =
+                "typing";
+
+            typing.innerHTML =
+                "🤖 LoanMate is thinking...";
+
+            chatBox.appendChild(typing);
+
+            chatBox.scrollTop =
+                chatBox.scrollHeight;
+
+        }
+
+
+        function hideTyping() {
+
+            const typing =
+                document.getElementById(
+                    "typingIndicator"
+                );
+
+            if (typing) {
+
+                typing.remove();
+
+            }
+
+        }
+
+
+        /* =========================================================
+           SEND MESSAGE
+        ========================================================= */
+
+        async function sendAIMessage() {
+
+            const message =
+                aiInput.value.trim();
+
+
+            if (!message) {
+
+                return;
+
+            }
+
+
+            addMessage(
+                message,
+                "user"
+            );
+
+
+            aiInput.value = "";
+
+
+            showTyping();
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        "{{ url_for('ai_assistant') }}",
+                        {
+                            method: "POST",
+
+                            headers: {
+                                "Content-Type":
+                                    "application/json"
+                            },
+
+                            body: JSON.stringify({
+
+                                message: message
+
+                            })
+                        }
+                    );
+
+
+                const data =
+                    await response.json();
+
+
+                hideTyping();
+
+
+                if (data.success) {
+
+                    addMessage(
+                        data.reply,
+                        "ai"
+                    );
+
+
+                    speakResponse(
+                        data.reply
+                    );
+
+                }
+
+                else {
+
+                    addMessage(
+                        data.error ||
+                        "Sorry, I could not process that question.",
+                        "ai"
+                    );
+
+                }
+
+
+            }
+
+            catch (error) {
+
+                hideTyping();
+
+
+                console.error(error);
+
+
+                addMessage(
+                    "⚠️ Unable to connect to the AI assistant. Please check that the Flask server and AI configuration are running.",
+                    "ai"
+                );
+
+            }
+
+        }
+
+
+        /* =========================================================
+           ENTER KEY
+        ========================================================= */
+
+        aiInput.addEventListener(
+            "keydown",
+            function (event) {
+
+                if (
+                    event.key === "Enter"
+                ) {
+
+                    event.preventDefault();
+
+                    sendAIMessage();
+
+                }
+
+            }
+        );
+
+
+        /* =========================================================
+           QUICK QUESTION
+        ========================================================= */
+
+        function askQuickQuestion(question) {
+
+            aiInput.value =
+                question;
+
+            sendAIMessage();
+
+        }
+
+
+        /* =========================================================
+           VOICE INPUT
+        ========================================================= */
+
+        let recognition = null;
+
+
+        function startVoiceInput() {
+
+
+            const SpeechRecognition =
+                window.SpeechRecognition ||
+                window.webkitSpeechRecognition;
+
+
+            if (!SpeechRecognition) {
+
+                addMessage(
+                    "🎤 Voice input is not supported by this browser. Please use Chrome or Edge.",
+                    "ai"
+                );
+
+                return;
+
+            }
+
+
+            if (recognition) {
+
+                recognition.stop();
+
+                recognition = null;
+
+                return;
+
+            }
+
+
+            recognition =
+                new SpeechRecognition();
+
+
+            recognition.lang =
+                "en-IN";
+
+
+            recognition.continuous =
+                false;
+
+
+            recognition.interimResults =
+                false;
+
+
+            recognition.onstart =
+                function () {
+
+                    voiceBtn.classList.add(
+                        "listening"
+                    );
+
+                    voiceBtn.innerHTML =
+                        "⏹️";
+
+                    voiceStatus.textContent =
+                        "🎤 Listening... Speak your question.";
+
+                };
+
+
+            recognition.onresult =
+                function (event) {
+
+                    const transcript =
+                        event.results[0][0].transcript;
+
+
+                    aiInput.value =
+                        transcript;
+
+
+                    voiceStatus.textContent =
+                        "✅ Voice captured.";
+
+
+                    sendAIMessage();
+
+                };
+
+
+            recognition.onerror =
+                function (event) {
+
+                    console.error(
+                        "Voice error:",
+                        event.error
+                    );
+
+                    voiceStatus.textContent =
+                        "⚠️ Could not understand voice input.";
+
+                };
+
+
+            recognition.onend =
+                function () {
+
+                    voiceBtn.classList.remove(
+                        "listening"
+                    );
+
+                    voiceBtn.innerHTML =
+                        "🎤";
+
+                    recognition =
+                        null;
+
+                };
+
+
+            recognition.start();
+
+        }
+
+
+        /* =========================================================
+           TEXT TO SPEECH
+        ========================================================= */
+
+        function speakResponse(text) {
+
+            if (
+                !("speechSynthesis" in window)
+            ) {
+
+                return;
+
+            }
+
+
+            window.speechSynthesis.cancel();
+
+
+            const speech =
+                new SpeechSynthesisUtterance(
+                    text
+                );
+
+
+            speech.lang =
+                "en-IN";
+
+
+            speech.rate =
+                0.95;
+
+
+            speech.pitch =
+                1;
+
+
+            window.speechSynthesis.speak(
+                speech
+            );
+
+        }
+
+
+        /* =========================================================
+           WELCOME FOCUS
+        ========================================================= */
+
+        window.addEventListener(
+            "load",
+            function () {
+
+                aiInput.focus();
+
+            }
+        );
+
+
+    </script>
+
+
+</body>
+
+</html>
+</html>

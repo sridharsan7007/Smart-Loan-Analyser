@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LoanMate AI Assistant</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- KaTeX for beautiful math equations -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+    
+    <!-- Marked.js for markdown rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --primary-light: rgba(59, 130, 246, 0.1);
+            --bg-dark: #0b1329;
+            --card-bg: rgba(255, 255, 255, 0.7);
+            --card-border: rgba(255, 255, 255, 0.4);
+            --text-dark: #0f172a;
+            --text-light: #475569;
+            --accent: #ec4899; /* pink accent for attractiveness */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #f0f4f9 0%, #e9eef6 50%, #dbeafe 100%);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* =========================
+           NAVBAR
+           ========================== */
+        .navbar {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 16px 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .brand {
+            font-family: 'Outfit', sans-serif;
+            font-size: 24px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            padding: 9px 16px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .logout {
+            background: #ef4444 !important;
+            color: white !important;
+        }
+
+        .logout:hover {
+            background: #dc2626 !important;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
+        }
+
+        /* =========================
+           MAIN CONTAINER
+           ========================== */
+        .container {
+            width: min(1200px, 94%);
+            margin: 30px auto;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .header h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 38px;
+            font-weight: 800;
+            color: #1e3a8a;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            color: var(--text-light);
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        /* =========================
+           LAYOUT GRID
+           ========================== */
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 25px;
+            align-items: stretch;
+            flex-grow: 1;
+        }
+
+        /* =========================
+           CHAT CONTAINER
+           ========================== */
+        .chat-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.04);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            height: 700px;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: white;
+            padding: 20px 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .chat-header-info h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chat-header-info p {
+            opacity: 0.7;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        /* Chat history area */
+        .chat-body {
+            flex-grow: 1;
+            padding: 25px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background: rgba(248, 250, 252, 0.3);
+            scroll-behavior: smooth;
+        }
+
+        /* Message Bubbles */
+        .message-bubble {
+            max-width: 80%;
+            display: flex;
+            margin-bottom: 5px;
+            animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .user-bubble {
+            align-self: flex-end;
+        }
+
+        .ai-bubble {
+            align-self: flex-start;
+        }
+
+        .bubble-layout-user {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            justify-content: flex-end;
+        }
+
+        .bubble-layout-ai {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .bubble-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            flex-shrink: 0;
+        }
+
+        .user-avatar-icon {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            color: white;
+        }
+
+        .ai-avatar-icon {
+            object-fit: cover;
+            border: 2px solid white;
+            background: #e2e8f0;
+        }
+
+        .bubble-content {
+            padding: 14px 18px;
+            border-radius: 20px;
+            line-height: 1.6;
+            font-size: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
+        }
+
+        .user-bubble .bubble-content {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: white;
+            border-top-right-radius: 4px;
+        }
+
+        .ai-bubble .bubble-content {
+            background: white;
+            color: var(--text-dark);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            border-top-left-radius: 4px;
+        }
+
+        /* Render Markdown Styles beautifully inside AI bubble */
+        .bubble-content h3 {
+            margin-bottom: 8px;
+            font-size: 17px;
+            color: #1e3a8a;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+        }
+
+        .bubble-content h4 {
+            margin: 10px 0 6px 0;
+            font-size: 15px;
+            color: #2563eb;
+            font-weight: 600;
+        }
+
+        .bubble-content p {
+            margin-bottom: 8px;
+        }
+        
+        .bubble-content p:last-child {
+            margin-bottom: 0;
+        }
+
+        .bubble-content ul, .bubble-content ol {
+            margin-left: 20px;
+            margin-bottom: 8px;
+        }
+
+        .bubble-content li {
+            margin-bottom: 4px;
+        }
+
+        .bubble-content table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+            font-size: 13px;
+        }
+
+        .bubble-content th, .bubble-content td {
+            border: 1px solid #e2e8f0;
+            padding: 8px 10px;
+            text-align: left;
+        }
+
+        .bubble-content th {
+            background-color: #f8fafc;
+            font-weight: bold;
+        }
+
+        /* Typing indicator */
+        .typing-indicator {
+            align-self: flex-start;
+            background: white;
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            padding: 16px 22px;
+            border-radius: 20px;
+            border-top-left-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #94a3b8;
+            border-radius: 50%;
+            animation: typingBounce 1.4s infinite ease-in-out both;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typingBounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1.0); }
+        }
+
+        /* =========================
+           INPUT FORM
+           ========================== */
+        .chat-footer {
+            padding: 20px 25px;
+            background: white;
+            border-top: 1px solid rgba(0, 0, 0, 0.06);
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 18px;
+            padding: 6px 8px 6px 16px;
+            transition: all 0.3s ease;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
+            background: white;
+        }
+
+        .chat-input {
+            flex-grow: 1;
+            border: none;
+            background: transparent;
+            font-size: 15px;
+            font-family: inherit;
+            outline: none;
+            color: var(--text-dark);
+            padding: 8px 0;
+            resize: none;
+            height: 40px;
+            line-height: 24px;
+            overflow-y: hidden;
+        }
+
+        .chat-input::placeholder {
+            color: #94a3b8;
+        }
+
+        /* Interactive Buttons */
+        .icon-btn {
+            border: none;
+            background: transparent;
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        /* Voice Input recording glow */
+        .mic-btn {
+            color: #64748b;
+        }
+
+        .mic-btn:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .mic-btn.recording {
+            background: #fee2e2;
+            color: #ef4444;
+            animation: recordPulse 1.5s infinite;
+        }
+
+        @keyframes recordPulse {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+
+        .send-btn {
+            background: var(--primary);
+            color: white;
+        }
+
+        .send-btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        }
+
+        .send-btn:active {
+            transform: translateY(0);
+        }
+
+        /* =========================
+           SIDEBAR VIRTUAL ASSISTANT CARD
+           ========================== */
+        .side-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.04);
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Human Avatar Showcase */
+        .avatar-container {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            padding: 15px 0;
+            background: linear-gradient(180deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.8) 100%);
+            border-radius: 18px;
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+
+        .avatar-img {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid white;
+            box-shadow: 0 8px 25px rgba(15, 23, 42, 0.15);
+            transition: all 0.4s ease;
+            animation: breathe 5s ease-in-out infinite alternate;
+        }
+
+        .avatar-container:hover .avatar-img {
+            transform: scale(1.05);
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.2);
+        }
+
+        @keyframes breathe {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-6px); }
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #ecfdf5;
+            color: #047857;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-top: 15px;
+            border: 1px solid #a7f3d0;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            display: inline-block;
+            position: relative;
+        }
+
+        .status-dot::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: #10b981;
+            border-radius: 50%;
+            animation: dotPulse 1.8s infinite;
+        }
+
+        @keyframes dotPulse {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(2.8); opacity: 0; }
+        }
+
+        .assistant-info h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 20px;
+            color: #1e3a8a;
+            margin-top: 6px;
+            font-weight: 700;
+        }
+
+        .assistant-info p {
+            color: var(--text-light);
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        /* Predefined suggestion chips */
+        .suggestions-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            color: #1e293b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .suggestions-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .suggestion-chip {
+            padding: 10px 14px;
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            border-radius: 12px;
+            color: #2563eb;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.01);
+        }
+
+        .suggestion-chip:hover {
+            background: var(--primary-light);
+            border-color: rgba(59, 130, 246, 0.2);
+            transform: translateX(3px);
+        }
+
+        /* Recent Analysis context */
+        .application-context-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 16px;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            padding: 15px;
+            font-size: 13px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.01);
+        }
+
+        .context-title {
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .context-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .context-row:last-child {
+            border-bottom: none;
+        }
+
+        .context-label {
+            color: #64748b;
+        }
+
+        .context-value {
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        /* =========================
+           DISCLAIMER & FOOTER
+           ========================== */
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+            font-size: 13px;
+            margin-top: auto;
+        }
+
+        .disclaimer {
+            max-width: 750px;
+            margin: 0 auto;
+            color: #94a3b8;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        /* =========================
+           RESPONSIVE MOBILE
+           ========================== */
+        @media (max-width: 950px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .chat-card {
+                height: 550px;
+            }
+
+            .side-card {
+                order: -1; /* Display assistant card at top on mobile */
+            }
+
+            .avatar-container {
+                flex-direction: row;
+                justify-content: center;
+                gap: 20px;
+                padding: 10px 15px;
+            }
+
+            .avatar-img {
+                width: 70px;
+                height: 70px;
+                animation: none;
+            }
+
+            .status-badge {
+                margin-top: 5px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- =========================================================
+         NAVBAR
+         ========================================================= -->
+    <nav class="navbar">
+        <div class="brand">
+            💰 LoanMate AI
+        </div>
+        <div class="nav-links">
+            <a href="{{ url_for('index') }}">Analyzer</a>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('history') }}">History</a>
+            <a href="{{ url_for('information') }}">Profile</a>
+            <a href="{{ url_for('ai_assistant') }}" class="active">🤖 AI Assistant</a>
+            <a href="{{ url_for('logout') }}" class="logout">Logout</a>
+        </div>
+    </nav>
+
+    <!-- =========================================================
+         MAIN CONTENT
+         ========================================================= -->
+    <div class="container">
+        
+        <div class="header">
+            <h1>LoanMate AI Virtual Assistant</h1>
+            <p>Speak or type to learn about loan metrics, credit health, and eligibility guidelines.</p>
+        </div>
+
+        <div class="grid">
+            
+            <!-- CHAT SECTION -->
+            <div class="chat-card">
+                
+                <div class="chat-header">
+                    <div class="chat-header-info">
+                        <h2>💬 Chat with LoanMate</h2>
+                        <p>Ask general loan questions or query your specific profile</p>
+                    </div>
+                </div>
+
+                <div class="chat-body" id="chat-history">
+                    <!-- Welcome message inside bubbles -->
+                    <div class="message-bubble ai-bubble">
+                        <div class="bubble-layout-ai">
+                            <img src="/static/images/avatar.png" class="bubble-avatar ai-avatar-icon" alt="LoanMate">
+                            <div class="bubble-content">
+                                <h3>Hello {{ username }}! 👋</h3>
+                                <p>I am **LoanMate**, your AI Virtual Assistant. I'm here to help you navigate loan jargon, explain EMIs, outline eligibility requirements, and offer tips to boost your credit score.</p>
+                                <p>You can ask me questions by **typing** below, or **clicking the microphone icon** to speak to me!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chat-footer">
+                    <form id="chat-form" onsubmit="handleFormSubmit(event)">
+                        <div class="input-wrapper">
+                            <textarea id="message" class="chat-input" placeholder="Ask LoanMate your loan question..." required></textarea>
+                            
+                            <!-- Voice Input button -->
+                            <button type="button" id="mic-btn" class="icon-btn mic-btn" title="Speak to LoanMate">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+                                    <path d="M19 10v1a7 7 0 0 1-14 0v-1"></path>
+                                    <line x1="12" x2="12" y1="19" y2="22"></line>
+                                </svg>
+                            </button>
+                            
+                            <!-- Submit button -->
+                            <button type="submit" class="icon-btn send-btn" title="Send Message">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="22" x2="11" y1="2" y2="13"></line>
+                                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                                </svg>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+            </div>
+
+            <!-- SIDEBAR ASSISTANT CARD -->
+            <div class="side-card">
+                
+                <div class="avatar-container">
+                    <img src="/static/images/avatar.png" class="avatar-img" alt="LoanMate Avatar">
+                    <div class="status-badge">
+                        <span class="status-dot"></span> Online
+                    </div>
+                    <div class="assistant-info">
+                        <h3>LoanMate Assistant</h3>
+                        <p>Loan Specialist & Guide</p>
+                    </div>
+                </div>
+
+                <div class="suggestions-wrapper">
+                    <h4 class="suggestions-title">💡 Common Loan Questions</h4>
+                    <div class="suggestions-grid">
+                        <button class="suggestion-chip" onclick="askSuggestion(this)">How is monthly EMI calculated?</button>
+                        <button class="suggestion-chip" onclick="askSuggestion(this)">What is a good CIBIL credit score?</button>
+                        <button class="suggestion-chip" onclick="askSuggestion(this)">How can I improve my loan eligibility?</button>
+                        <button class="suggestion-chip" onclick="askSuggestion(this)">What documents do banks require for a loan?</button>
+                        <button class="suggestion-chip" onclick="askSuggestion(this)">Explain FOIR / Debt-to-Income limits</button>
+                    </div>
+                </div>
+
+                <!-- Recent context inside sidebar -->
+                {% if latest_application %}
+                <div class="application-context-card">
+                    <h4 class="context-title">📊 Last Loan Analysis Context</h4>
+                    <div class="context-row">
+                        <span class="context-label">Credit Score</span>
+                        <span class="context-value">{{ latest_application.get("credit_score", "N/A") }}</span>
+                    </div>
+                    <div class="context-row">
+                        <span class="context-label">Risk Profile</span>
+                        <span class="context-value" style="color: {% if 'LOW' in latest_application.get('classification','').upper() %}#059669{% elif 'HIGH' in latest_application.get('classification','').upper() %}#dc2626{% else %}#d97706{% endif %};">
+                            {{ latest_application.get("classification", "N/A") }}
+                        </span>
+                    </div>
+                    <div class="context-row">
+                        <span class="context-label">Requested</span>
+                        <span class="context-value">₹{{ "{:,.2f}".format(latest_application.get("requested_loan_amount", 0)) }}</span>
+                    </div>
+                    <div class="context-row">
+                        <span class="context-label">Risk Score</span>
+                        <span class="context-value">{{ latest_application.get("risk_score", "N/A") }}/100</span>
+                    </div>
+                </div>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <!-- DISCLAIMER & FOOTER -->
+        <div class="footer">
+            <div class="disclaimer">
+                ⚠️ **Disclaimer**: LoanMate provides general educational and informational guidance only. It does not constitute a formal offer of credit or guarantee loan approval. Financial approvals depend entirely on individual lending institutional policies, credit underwriting metrics, and local regulatory laws.
+            </div>
+            <br>
+            <p>LoanMate AI Assistant • Smart Loan Risk Analyzer</p>
+        </div>
+
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // Setup Markdown parsing configs
+        marked.setOptions({
+            breaks: true,
+            gfm: true
+        });
+
+        // Initialize KaTeX formulas on load
+        document.addEventListener("DOMContentLoaded", () => {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: "$$", right: "$$", display: true},
+                    {left: "$", right: "$", display: false},
+                    {left: "\\(", right: "\\)", display: false},
+                    {left: "\\[", right: "\\]", display: true}
+                ],
+                throwOnError: false
+            });
+        });
+
+        const textarea = document.getElementById("message");
+        const chatForm = document.getElementById("chat-form");
+        const chatHistory = document.getElementById("chat-history");
+        const micBtn = document.getElementById("mic-btn");
+
+        // Handle auto-expanding text box
+        textarea.addEventListener("input", function() {
+            this.style.height = "auto";
+            this.style.height = Math.min(this.scrollHeight, 120) + "px";
+        });
+
+        // Web Speech API Voice Recognition
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recognition = null;
+        let isRecording = false;
+
+        if (SpeechRecognition) {
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.lang = "en-IN"; // English (India)
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            recognition.onstart = () => {
+                isRecording = true;
+                micBtn.classList.add("recording");
+                textarea.value = "";
+                textarea.placeholder = "Listening closely... Please speak now...";
+            };
+
+            recognition.onresult = (event) => {
+                const speechResult = event.results[0][0].transcript;
+                textarea.value = speechResult;
+                textarea.dispatchEvent(new Event('input')); // trigger height adjustment
+            };
+
+            recognition.onerror = (event) => {
+                console.error("Speech recognition error:", event.error);
+                alert("Speech recognition error: " + event.error);
+                stopRecordingState();
+            };
+
+            recognition.onend = () => {
+                stopRecordingState();
+                const queryText = textarea.value.trim();
+                if (queryText.length > 0) {
+                    sendMessage(queryText);
+                }
+            };
+        } else {
+            micBtn.style.display = "none";
+            console.log("Speech recognition not supported in this browser.");
+        }
+
+        function stopRecordingState() {
+            isRecording = false;
+            micBtn.classList.remove("recording");
+            textarea.placeholder = "Ask LoanMate your loan question...";
+        }
+
+        micBtn.addEventListener("click", () => {
+            if (!recognition) return;
+            if (isRecording) {
+                recognition.stop();
+            } else {
+                try {
+                    recognition.start();
+                } catch (e) {
+                    console.error(e);
+                }
+            }
+        });
+
+        // Clickable Suggestion Chips
+        function askSuggestion(button) {
+            const text = button.textContent.trim();
+            sendMessage(text);
+        }
+
+        // Handle text area enter key to submit
+        textarea.addEventListener("keydown", function(e) {
+            if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                chatForm.dispatchEvent(new Event('submit'));
+            }
+        });
+
+        function handleFormSubmit(event) {
+            event.preventDefault();
+            const text = textarea.value.trim();
+            if (!text) return;
+            sendMessage(text);
+        }
+
+        // Send message to server via AJAX Fetch
+        function sendMessage(text) {
+            // Append user bubble to thread
+            appendMessage("user", text);
+            
+            // Clear and reset textarea height
+            textarea.value = "";
+            textarea.style.height = "40px";
+            
+            // Append loading indicator
+            const loadingIndicator = showLoadingIndicator();
+            
+            fetch("{{ url_for('ai_assistant') }}", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                body: JSON.stringify({ message: text })
+            })
+            .then(res => res.json())
+            .then(data => {
+                removeLoadingIndicator(loadingIndicator);
+                if (data.status === "success" && data.response) {
+                    appendMessage("ai", data.response, true);
+                } else {
+                    appendMessage("ai", "⚠️ Sorry, I could not generate a response right now. Please try again.");
+                }
+            })
+            .catch(err => {
+                console.error("AJAX Error:", err);
+                removeLoadingIndicator(loadingIndicator);
+                appendMessage("ai", "⚠️ Connection error. I couldn't reach the backend server. Please check your connectivity.");
+            });
+        }
+
+        // Append message bubble dynamically
+        function appendMessage(sender, text, isMarkdown = false) {
+            const bubble = document.createElement("div");
+            bubble.className = `message-bubble ${sender}-bubble`;
+
+            const avatarHtml = sender === "user" 
+                ? `<div class="bubble-avatar user-avatar-icon">👤</div>`
+                : `<img src="/static/images/avatar.png" class="bubble-avatar ai-avatar-icon" alt="LoanMate">`;
+
+            const contentDiv = document.createElement("div");
+            contentDiv.className = "bubble-content";
+            
+            if (sender === "ai" && isMarkdown) {
+                contentDiv.innerHTML = marked.parse(text);
+            } else {
+                contentDiv.textContent = text;
+            }
+
+            const layoutDiv = document.createElement("div");
+            layoutDiv.className = `bubble-layout-${sender}`;
+            
+            if (sender === "user") {
+                layoutDiv.appendChild(contentDiv);
+                layoutDiv.appendChild(avatarHtmlToElement(avatarHtml));
+            } else {
+                layoutDiv.appendChild(avatarHtmlToElement(avatarHtml));
+                layoutDiv.appendChild(contentDiv);
+            }
+
+            bubble.appendChild(layoutDiv);
+            chatHistory.appendChild(bubble);
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+
+            // Render equations inside this specific content container
+            if (window.renderMathInElement) {
+                renderMathInElement(contentDiv, {
+                    delimiters: [
+                        {left: "$$", right: "$$", display: true},
+                        {left: "$", right: "$", display: false},
+                        {left: "\\(", right: "\\)", display: false},
+                        {left: "\\[", right: "\\]", display: true}
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        function avatarHtmlToElement(htmlString) {
+            const template = document.createElement('template');
+            template.innerHTML = htmlString.trim();
+            return template.content.firstChild;
+        }
+
+        // Typing Loading Indicator
+        function showLoadingIndicator() {
+            const div = document.createElement("div");
+            div.className = "typing-indicator";
+            div.innerHTML = `
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            `;
+            chatHistory.appendChild(div);
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+            return div;
+        }
+
+        function removeLoadingIndicator(indicatorElement) {
+            if (indicatorElement && indicatorElement.parentNode) {
+                indicatorElement.parentNode.removeChild(indicatorElement);
+            }
+        }
+    </script>
+</body>
+
+</html>
